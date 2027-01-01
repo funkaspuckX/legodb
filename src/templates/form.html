@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Lego DB - {% if item %}Edit {{ resource.singular }}{% else %}New {{ resource.singular }}{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if item %}Edit {{ resource.singular }} #{{ item.id }}{% else %}New {{ resource.singular }}{% endif %}</h1>
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+<form method="post">
+    {% for name, spec in fields.items() %}
+        {% set value = item|attr(name) if item else form_values.get(name) %}
+        {% if spec.type == 'bool' %}
+        <label for="{{ name }}">
+            <input type="checkbox" id="{{ name }}" name="{{ name }}" {% if value %}checked{% endif %}>
+            {{ spec.label }}
+        </label>
+        {% elif spec.type == 'fk' %}
+        <label for="{{ name }}">{{ spec.label }}</label>
+        <select id="{{ name }}" name="{{ name }}" {% if spec.required %}required{% endif %}>
+            <option value="">— Select —</option>
+            {% for opt_id, opt_label in fk_options[name] %}
+            <option value="{{ opt_id }}" {% if value is not none and value|string == opt_id|string %}selected{% endif %}>{{ opt_label }}</option>
+            {% endfor %}
+        </select>
+        {% else %}
+        <label for="{{ name }}">{{ spec.label }}</label>
+        <input type="{{ spec.type if spec.type in ('int', 'float') else 'text' }}"
+               id="{{ name }}" name="{{ name }}"
+               value="{{ value if value is not none else '' }}"
+               {% if spec.required %}required{% endif %}>
+        {% endif %}
+    {% endfor %}
+    <div class="actions">
+        <input type="submit" value="Save">
+        <a class="button secondary" href="{{ url_for('web.list_', resource_name=resource_name) }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Lego DB - {{ resource.title }}{% endblock %}
+{% block content %}
+<div class="actions">
+    <h1 style="margin:0; flex:1;">{{ resource.title }}</h1>
+    <a class="button" href="{{ url_for('web.create', resource_name=resource_name) }}">+ New {{ resource.singular }}</a>
+</div>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            {% for name, spec in resource.fields.items() %}
+            <th>{{ spec.label }}</th>
+            {% endfor %}
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.id }}</td>
+            {% for name, spec in resource.fields.items() %}
+            <td>{{ display_value(item, name, spec) }}</td>
+            {% endfor %}
+            <td>
+                <a class="button secondary" href="{{ url_for('web.edit', resource_name=resource_name, item_id=item.id) }}">Edit</a>
+                <form class="inline" method="post" action="{{ url_for('web.delete', resource_name=resource_name, item_id=item.id) }}"
+                      onsubmit="return confirm('Delete this {{ resource.singular }}?');">
+                    <button class="danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="{{ resource.fields|length + 2 }}" class="muted">No {{ resource.title|lower }} yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
