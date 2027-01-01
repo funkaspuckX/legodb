@@ -35,6 +35,17 @@ def create():
     db.session.commit() # execute CREATE statement
     return jsonify(c.serialize())
 
+@bp.route('/<int:id>', methods=['PUT'])
+def update(id: int):
+    c = Color.query.get_or_404(id)
+    if not request.json:
+        return abort(400)
+    for field in ('name', 'hex_value'):
+        if field in request.json:
+            setattr(c, field, request.json[field])
+    db.session.commit() # execute UPDATE statement
+    return jsonify(c.serialize()), 200
+
 @bp.route('/<int:id>', methods=['DELETE'])
 def delete(id: int):
     c = Color.query.get_or_404(id)

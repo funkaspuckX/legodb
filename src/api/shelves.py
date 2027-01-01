@@ -35,6 +35,17 @@ def create():
     db.session.commit() # execute CREATE statement
     return jsonify(s.serialize())   
 
+@bp.route('/<int:id>', methods=['PUT'])
+def update(id: int):
+    s = Shelf.query.get_or_404(id)
+    if not request.json:
+        return abort(400)
+    for field in ('shelving_unit_id', 'shelf_number'):
+        if field in request.json:
+            setattr(s, field, request.json[field])
+    db.session.commit() # execute UPDATE statement
+    return jsonify(s.serialize()), 200
+
 @bp.route('/<int:id>', methods=['DELETE'])
 def delete(id: int):
     s = Shelf.query.get_or_404(id)

@@ -22,8 +22,8 @@ def show(id: int):
 
 @bp.route('', methods=['POST'])
 def create():
-    # req body must contain name, description, part_type_id, color_id, size_category_id
-    if 'name' not in request.json or 'description' not in request.json or 'part_type_id' not in request.json or 'color_id' not in request.json or 'size_category_id' not in request.json:
+    # req body must contain name, description, part_type_id, color_id, size_category_id, lego_item_number
+    if 'name' not in request.json or 'description' not in request.json or 'part_type_id' not in request.json or 'color_id' not in request.json or 'size_category_id' not in request.json or 'lego_item_number' not in request.json:
         return abort(400)
     
     # construct Part
@@ -38,6 +38,17 @@ def create():
     db.session.add(p) # prepare CREATE statement
     db.session.commit() # execute CREATE statement
     return jsonify(p.serialize())
+
+@bp.route('/<int:id>', methods=['PUT'])
+def update(id: int):
+    p = Part.query.get_or_404(id)
+    if not request.json:
+        return abort(400)
+    for field in ('lego_item_number', 'name', 'description', 'part_type_id', 'color_id', 'size_category_id'):
+        if field in request.json:
+            setattr(p, field, request.json[field])
+    db.session.commit() # execute UPDATE statement
+    return jsonify(p.serialize()), 200
 
 @bp.route('/<int:id>', methods=['DELETE'])
 def delete(id: int):

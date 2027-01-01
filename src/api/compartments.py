@@ -38,3 +38,25 @@ def create():
     db.session.commit() # execute CREATE statement
     return jsonify(c.serialize())
 
+@bp.route('/<int:id>', methods=['PUT'])
+def update(id: int):
+    c = Compartment.query.get_or_404(id)
+    if not request.json:
+        return abort(400)
+    for field in ('container_id', 'compartment_number', 'part_id', 'quantity', 'percentage_full'):
+        if field in request.json:
+            setattr(c, field, request.json[field])
+    db.session.commit() # execute UPDATE statement
+    return jsonify(c.serialize()), 200
+
+@bp.route('/<int:id>', methods=['DELETE'])
+def delete(id: int):
+    c = Compartment.query.get_or_404(id)
+    try:
+        db.session.delete(c) # prepare DELETE statement
+        db.session.commit() # execute DELETE statement
+        return jsonify(True)
+    except:
+        # something went wrong :(
+        return jsonify(False)
+

@@ -35,6 +35,17 @@ def create():
     db.session.commit() # execute CREATE statement
     return jsonify(sc.serialize())
 
+@bp.route('/<int:id>', methods=['PUT'])
+def update(id: int):
+    sc = SizeCategory.query.get_or_404(id)
+    if not request.json:
+        return abort(400)
+    for field in ('name', 'description'):
+        if field in request.json:
+            setattr(sc, field, request.json[field])
+    db.session.commit() # execute UPDATE statement
+    return jsonify(sc.serialize()), 200
+
 @bp.route('/<int:id>', methods=['DELETE'])
 def delete(id: int):
     sc = SizeCategory.query.get_or_404(id)
