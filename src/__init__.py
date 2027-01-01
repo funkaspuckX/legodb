@@ -32,6 +32,8 @@ def create_app(test_config=None):
     migrate = Migrate(app, db)
 
     from .api import parts, colors, locations, shelves, containers, compartments, part_types, size_categories, shelving_units, room_inventory_report
+    from . import web
+    app.register_blueprint(web.bp)
     app.register_blueprint(room_inventory_report.bp)
     app.register_blueprint(part_types.bp)
     app.register_blueprint(size_categories.bp)

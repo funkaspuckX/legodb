@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Lego DB - Dashboard{% endblock %}
+{% block content %}
+<h1>Inventory Dashboard</h1>
+<div class="cards">
+    {% for name in nav %}
+    <div class="card">
+        <a href="{{ url_for('web.list_', resource_name=name) }}">
+            <div class="count">{{ counts[name] }}</div>
+            <div class="label">{{ resources[name].title }}</div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
